@@ -1,5 +1,9 @@
 ---
+import { Image } from "astro:assets";
 
+import { moments } from "../../data/moments";
+
+const featured = moments.filter((moment) => moment.featured).slice(0, 2);
 ---
 
 <section class="gallery-preview" aria-labelledby="gallery-title">
@@ -17,27 +21,27 @@
     </a>
   </div>
   <div class="gallery-grid" data-reveal-stagger="140">
-    <figure class="gallery-card" data-reveal>
-      <div class="gallery-photo">
-        <span>Foto menyusul</span>
-      </div>
+    {
+      featured.map((moment) => (
+        <a class="gallery-card" href={`/gallery#${moment.slug}`} data-reveal>
+          <div class="gallery-photo">
+            <Image
+              src={moment.photos[0].src}
+              alt={moment.photos[0].alt}
+              widths={[720, 1440]}
+              sizes="640px"
+              class="gallery-image parallax-photo"
+              loading="lazy"
+            />
+          </div>
 
-      <figcaption>
-        <h3>Ruang untuk kenangan</h3>
-        <p>Placeholder galeri</p>
-      </figcaption>
-    </figure>
-
-    <figure class="gallery-card" data-reveal>
-      <div class="gallery-photo">
-        <span>Foto menyusul</span>
-      </div>
-
-      <figcaption>
-        <h3>Cerita berikutnya</h3>
-        <p>Placeholder galeri</p>
-      </figcaption>
-    </figure>
+          <div class="gallery-caption">
+            <h3>{moment.title}</h3>
+            <p>{moment.photos.length} foto</p>
+          </div>
+        </a>
+      ))
+    }
   </div>
 </section>
 
@@ -94,28 +98,49 @@
     gap: 24px;
   }
 
-  .gallery-photo {
-    display: grid;
-    place-items: center;
-    height: 320px;
-    overflow: hidden;
-    border-radius: var(--radius-pillar);
-    background-color: var(--placeholder-color);
-    color: var(--text-muted);
-    font-size: 13px;
+  .gallery-card {
+    display: block;
+    color: var(--text);
   }
 
-  figcaption {
+  .gallery-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .gallery-photo {
+    height: 320px;
+    overflow: clip;
+    border-radius: var(--radius-pillar);
+    background-color: var(--placeholder-color);
+  }
+
+  .gallery-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .gallery-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
     margin-top: 16px;
   }
 
   h3 {
     font-size: 16px;
     font-weight: 500;
+    transition: color 200ms ease;
   }
 
-  figcaption p {
-    margin-top: 6px;
+  .gallery-card:hover h3 {
+    color: var(--primary);
+  }
+
+  .gallery-caption p {
     color: var(--text-muted);
     font-size: 13px;
   }

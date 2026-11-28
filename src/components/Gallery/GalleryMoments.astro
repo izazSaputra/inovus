@@ -43,7 +43,7 @@ const samples = [
             </li>
           ))
         : moments.map((moment) => (
-            <li class="moment">
+            <li class="moment" id={moment.slug}>
               <div class="moment-info" data-reveal>
                 {moment.date && (
                   <p class="moment-date">{formatMomentDate(moment.date)}</p>
@@ -61,7 +61,8 @@ const samples = [
                     <Image
                       src={photo.src}
                       alt={photo.alt}
-                      width={1200}
+                      widths={[420, 840]}
+                      sizes="210px"
                       class="parallax-photo"
                       loading="lazy"
                     />
@@ -95,6 +96,7 @@ const samples = [
     align-items: start;
     gap: 64px;
     padding: 48px 0;
+    scroll-margin-top: 112px;
   }
 
   .moment:first-child {
@@ -148,44 +150,31 @@ const samples = [
   }
 
   .moment-photos {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: 160px;
-    grid-auto-flow: dense;
-    gap: 12px;
+    columns: 3;
+    column-gap: 12px;
   }
 
   .moment-photo {
+    margin-bottom: 12px;
     overflow: clip;
     border-radius: var(--radius-pillar-small);
     background-color: var(--placeholder-color);
+    break-inside: avoid;
   }
 
-  .moment-photo:nth-child(6n + 1) {
-    grid-column: span 2;
-    grid-row: span 2;
+  .moment-photo:first-child {
     border-radius: var(--radius-pillar);
-  }
-
-  .moment-photo:nth-child(6n + 4),
-  .moment-photo:nth-child(6n + 5),
-  .moment-photo:nth-child(6n) {
-    grid-column: span 2;
-  }
-
-  .moment-photo:nth-child(6n + 5):last-child {
-    grid-column: span 4;
   }
 
   .moment-photo :global(img) {
     display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
   }
 
   .moment-photo-pending {
     display: grid;
+    aspect-ratio: 4 / 5;
     place-items: center;
     color: var(--text-muted);
     font-size: 13px;
