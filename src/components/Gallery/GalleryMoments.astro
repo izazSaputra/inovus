@@ -2,88 +2,120 @@
 import { Image } from "astro:assets";
 
 import { moments, formatMomentDate } from "../../data/moments";
+import GalleryLightbox from "./GalleryLightbox.astro";
 
-const isSample = moments.length === 0;
-
-const samples = [
-  { photoCount: 6 },
-  { photoCount: 5 },
-];
+const pad = (value: number) => String(value).padStart(2, "0");
+let photoIndex = 0;
 ---
 
 <section class="moments" aria-label="Momen">
-  {
-    isSample && (
-      <p class="moments-notice">
-        Contoh tata letak. Foto dan nama momen menyusul.
-      </p>
-    )
-  }
-
   <ol class="moments-list">
     {
-      isSample
-        ? samples.map((sample) => (
-            <li class="moment">
-              <div class="moment-info" data-reveal>
-                <p class="moment-date">Tanggal menyusul</p>
-                <h2>Nama momen</h2>
-                <p class="moment-description">
-                  Satu atau dua kalimat tentang apa yang terjadi di momen ini.
-                </p>
-              </div>
+      moments.map((moment, momentIndex) => (
+        <li class="moment" id={moment.slug}>
+          <div class="moment-info" data-reveal>
+            <p class="moment-index">
+              {pad(momentIndex + 1)}
+              <span>/ {pad(moments.length)}</span>
+            </p>
+            {moment.date && <p class="moment-date">{formatMomentDate(moment.date)}</p>}
+            <h2>{moment.title}</h2>
+            {moment.description && <p class="moment-description">{moment.description}</p>}
+            <p class="moment-count">{moment.photos.length} foto</p>
+            <span class="moment-progress" aria-hidden="true"></span>
+          </div>
 
-              <div class="moment-photos" data-reveal-stagger="80" data-reveal-offset="150">
-                {Array.from({ length: sample.photoCount }, () => (
-                  <div class="moment-photo moment-photo-pending" data-reveal>
-                    Foto menyusul
-                  </div>
-                ))}
-              </div>
-            </li>
-          ))
-        : moments.map((moment) => (
-            <li class="moment" id={moment.slug}>
-              <div class="moment-info" data-reveal>
-                {moment.date && (
-                  <p class="moment-date">{formatMomentDate(moment.date)}</p>
-                )}
-                <h2>{moment.title}</h2>
-                {moment.description && (
-                  <p class="moment-description">{moment.description}</p>
-                )}
-                <p class="moment-count">{moment.photos.length} foto</p>
-              </div>
-
-              <div class="moment-photos" data-reveal-stagger="80" data-reveal-offset="150">
-                {moment.photos.map((photo) => (
-                  <div class="moment-photo" data-reveal>
-                    <Image
-                      src={photo.src}
-                      alt={photo.alt}
-                      widths={[420, 840]}
-                      sizes="210px"
-                      class="parallax-photo"
-                      loading="lazy"
-                    />
-                  </div>
-                ))}
-              </div>
-            </li>
-          ))
+          <div class="moment-photos" data-reveal-stagger="90" data-reveal-offset="100">
+            {moment.photos.map((photo) => (
+              <button
+                class="moment-photo"
+                type="button"
+                data-reveal="build"
+                data-photo={photoIndex++}
+                data-moment={moment.title}
+                aria-label={`Lihat foto: ${photo.alt}`}
+              >
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  widths={[420, 840, 1600]}
+                  sizes="210px"
+                  class="moment-image parallax-photo"
+                  loading="lazy"
+                />
+                <span class="moment-caption" aria-hidden="true">
+                  {photo.alt}
+                </span>
+              </button>
+            ))}
+          </div>
+        </li>
+      ))
     }
   </ol>
+
+  <span class="moment-cursor" aria-hidden="true">Lihat ↗</span>
+
+  <GalleryLightbox />
 </section>
+
+<script>
+  const items = [...document.querySelectorAll<HTMLElement>(".moment")];
+
+  const progress = () => {
+    const line = window.innerHeight * 0.55;
+    for (const item of items) {
+      const rect = item.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) continue;
+      const value = Math.min(Math.max((line - rect.top) / rect.height, 0), 1);
+      item.style.setProperty("--progress", value.toFixed(4));
+    }
+  };
+
+  window.addEventListener("scroll", progress, { passive: true });
+  window.addEventListener("resize", progress);
+  progress();
+
+  const cursor = document.querySelector<HTMLElement>(".moment-cursor");
+
+  if (cursor) {
+    let x = 0;
+    let y = 0;
+    let shownX = 0;
+    let shownY = 0;
+    let frame = 0;
+
+    const follow = () => {
+      shownX += (x - shownX) * 0.2;
+      shownY += (y - shownY) * 0.2;
+      cursor.style.transform = `translate(${shownX.toFixed(1)}px, ${shownY.toFixed(1)}px)`;
+      frame = Math.abs(x - shownX) + Math.abs(y - shownY) > 0.5 ? requestAnimationFrame(follow) : 0;
+    };
+
+    for (const photo of document.querySelectorAll<HTMLElement>(".moment-photo")) {
+      photo.addEventListener("pointerenter", (event) => {
+        if (event.pointerType !== "mouse") return;
+        x = shownX = event.clientX;
+        y = shownY = event.clientY;
+        cursor.classList.add("is-visible");
+      });
+
+      photo.addEventListener("pointermove", (event) => {
+        if (event.pointerType !== "mouse") return;
+        x = event.clientX;
+        y = event.clientY;
+        if (!frame) frame = requestAnimationFrame(follow);
+      });
+
+      photo.addEventListener("pointerleave", () => cursor.classList.remove("is-visible"));
+      photo.addEventListener("click", () => cursor.classList.remove("is-visible"));
+    }
+  }
+</script>
 
 <style>
   .moments {
     padding: 64px 32px 80px;
-  }
-
-  .moments-notice {
-    margin-bottom: 48px;
-    color: var(--text-muted);
-    font-size: 14px;
   }
 
   .moments-list {
@@ -124,6 +156,20 @@ const samples = [
     gap: 12px;
   }
 
+  .moment-index {
+    margin-bottom: 8px;
+    color: var(--primary);
+    font-family: var(--font-display);
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 0.8;
+  }
+
+  .moment-index span {
+    color: var(--text-muted);
+    font-size: 18px;
+  }
+
   .moment-date {
     color: var(--accent);
     font-size: 14px;
@@ -149,34 +195,147 @@ const samples = [
     font-weight: 500;
   }
 
+  .moment-progress {
+    position: relative;
+    height: 2px;
+    margin-top: 8px;
+    overflow: hidden;
+    border-radius: 2px;
+    background-color: var(--border);
+  }
+
+  .moment-progress::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--accent);
+    transform: scaleX(var(--progress, 0));
+    transform-origin: left center;
+  }
+
   .moment-photos {
     columns: 3;
     column-gap: 12px;
   }
 
   .moment-photo {
+    position: relative;
+    display: block;
+    width: 100%;
     margin-bottom: 12px;
+    padding: 0;
     overflow: clip;
+    border: none;
     border-radius: var(--radius-pillar-small);
     background-color: var(--placeholder-color);
+    cursor: none;
     break-inside: avoid;
+    transition: border-radius 500ms cubic-bezier(0.3, 1.4, 0.5, 1);
   }
 
   .moment-photo:first-child {
     border-radius: var(--radius-pillar);
   }
 
-  .moment-photo :global(img) {
+  .moment-photo:hover {
+    border-radius: 4px 4px 20px 4px;
+  }
+
+  .moment-photo:first-child:hover {
+    border-radius: 6px 6px 48px 6px;
+  }
+
+  .moment-photo:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .moment-image {
     display: block;
     width: 100%;
     height: auto;
+    transition:
+      filter 1600ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--reveal-delay, 0ms) + 150ms),
+      scale 800ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  .moment-photo-pending {
+  :global(.js) .moment-photo {
+    clip-path: inset(100% 0 0 0);
+    transition:
+      clip-path 1000ms cubic-bezier(0.7, 0, 0.2, 1) var(--reveal-delay, 0ms),
+      border-radius 500ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  :global(.js) .moment-image {
+    filter: grayscale(1) brightness(1.8) contrast(0.6);
+  }
+
+  .moment-photo.is-revealed {
+    clip-path: inset(0);
+  }
+
+  .moment-photo.is-revealed .moment-image {
+    filter: none;
+  }
+
+  .moment-photo:hover .moment-image {
+    scale: 1.06;
+  }
+
+  .moment-caption {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 32px 14px 12px;
+    background-image: linear-gradient(
+      to top,
+      color-mix(in oklch, var(--text) 75%, transparent),
+      transparent
+    );
+    color: var(--surface);
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: left;
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 300ms ease,
+      transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    pointer-events: none;
+  }
+
+  .moment-photo:hover .moment-caption,
+  .moment-photo:focus-visible .moment-caption {
+    opacity: 1;
+    transform: none;
+  }
+
+  .moment-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
     display: grid;
-    aspect-ratio: 4 / 5;
     place-items: center;
-    color: var(--text-muted);
+    width: 76px;
+    height: 76px;
+    margin: -38px 0 0 -38px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    color: var(--text);
     font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    scale: 0.3;
+    pointer-events: none;
+    transition:
+      opacity 250ms ease,
+      scale 400ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .moment-cursor.is-visible {
+    opacity: 1;
+    scale: 1;
   }
 </style>

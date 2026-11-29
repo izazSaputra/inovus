@@ -1,0 +1,373 @@
+<dialog class="lightbox" aria-label="Foto galeri" data-lenis-prevent>
+  <div class="lightbox-scrim"></div>
+
+  <div class="lightbox-stage">
+    <figure class="lightbox-figure">
+      <div class="lightbox-frame">
+        <img class="lightbox-image lightbox-low" alt="" />
+        <img class="lightbox-image lightbox-high" alt="" />
+      </div>
+
+      <figcaption class="lightbox-caption">
+        <span class="lightbox-moment"></span>
+        <span class="lightbox-alt"></span>
+        <span class="lightbox-count"></span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <button class="lightbox-button lightbox-close" type="button" aria-label="Tutup foto">×</button>
+  <button class="lightbox-button lightbox-step" type="button" data-step="-1" aria-label="Foto sebelumnya">←</button>
+  <button class="lightbox-button lightbox-step" type="button" data-step="1" aria-label="Foto berikutnya">→</button>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>(".lightbox");
+
+  if (dialog) {
+    const frame = dialog.querySelector<HTMLElement>(".lightbox-frame")!;
+    const low = dialog.querySelector<HTMLImageElement>(".lightbox-low")!;
+    const high = dialog.querySelector<HTMLImageElement>(".lightbox-high")!;
+    const momentLabel = dialog.querySelector<HTMLElement>(".lightbox-moment")!;
+    const altLabel = dialog.querySelector<HTMLElement>(".lightbox-alt")!;
+    const countLabel = dialog.querySelector<HTMLElement>(".lightbox-count")!;
+    const root = document.documentElement;
+    const thumbs = [...document.querySelectorAll<HTMLButtonElement>(".moment-photo")].sort(
+      (a, b) => Number(a.dataset.photo) - Number(b.dataset.photo),
+    );
+
+    let current = -1;
+    let busy = false;
+
+    const imageOf = (index: number) => thumbs[index].querySelector<HTMLImageElement>("img")!;
+
+    const fit = (index: number) => {
+      const image = imageOf(index);
+      const ratio =
+        (image.naturalWidth || Number(image.getAttribute("width")) || 4) /
+        (image.naturalHeight || Number(image.getAttribute("height")) || 5);
+      const maxWidth = Math.min(window.innerWidth - 200, 1400);
+      const maxHeight = window.innerHeight - 170;
+      const width = Math.min(maxWidth, maxHeight * ratio);
+      frame.style.width = `${Math.round(width)}px`;
+      frame.style.height = `${Math.round(width / ratio)}px`;
+      return width;
+    };
+
+    const fill = (index: number) => {
+      current = index;
+      const image = imageOf(index);
+      const width = fit(index);
+
+      high.classList.remove("is-loaded");
+      high.removeAttribute("srcset");
+      high.removeAttribute("src");
+      low.src = image.currentSrc || image.src;
+      high.sizes = `${Math.round(width)}px`;
+      high.srcset = image.srcset;
+      high.src = image.src;
+      high.alt = image.alt;
+
+      momentLabel.textContent = thumbs[index].dataset.moment ?? "";
+      altLabel.textContent = image.alt;
+      countLabel.textContent = `${index + 1} / ${thumbs.length}`;
+    };
+
+    high.addEventListener("load", () => high.classList.add("is-loaded"));
+
+    const fromThumb = (index: number) => {
+      const rect = thumbs[index].getBoundingClientRect();
+      const end = frame.getBoundingClientRect();
+      const scale = rect.width / end.width;
+      const x = rect.left + rect.width / 2 - (end.left + end.width / 2);
+      const y = rect.top + rect.height / 2 - (end.top + end.height / 2);
+      const visible = rect.bottom > 0 && rect.top < window.innerHeight;
+      return { transform: `translate(${x}px, ${y}px) scale(${scale})`, visible };
+    };
+
+    const zoomInner = (from: string, to: string, duration: number, easing: string) => {
+      for (const image of [low, high]) {
+        image.animate([{ transform: from }, { transform: to }], { duration, easing });
+      }
+    };
+
+    const setThumbHidden = (index: number, hidden: boolean) => {
+      thumbs[index].style.visibility = hidden ? "hidden" : "";
+    };
+
+    const open = async (index: number) => {
+      if (busy || dialog.open) return;
+      busy = true;
+      root.classList.add("lightbox-open");
+      dialog.showModal();
+      fill(index);
+      requestAnimationFrame(() => dialog.classList.add("is-open"));
+
+      const start = fromThumb(index);
+      setThumbHidden(index, true);
+      const easing = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+      zoomInner("scale(1.15)", "none", 700, easing);
+      await frame.animate([{ transform: start.transform }, { transform: "none" }], {
+        duration: 700,
+        easing,
+      }).finished;
+      busy = false;
+    };
+
+    const close = async () => {
+      if (busy || !dialog.open) return;
+      busy = true;
+      dialog.classList.remove("is-open");
+      const end = fromThumb(current);
+      const easing = "cubic-bezier(0.6, 0, 0.25, 1)";
+
+      if (end.visible) {
+        zoomInner("none", "scale(1.15)", 550, easing);
+        await frame.animate([{ transform: "none" }, { transform: end.transform }], {
+          duration: 550,
+          easing,
+          fill: "forwards",
+        }).finished;
+      } else {
+        await frame.animate(
+          [
+            { transform: "none", opacity: 1 },
+            { transform: "scale(0.92)", opacity: 0 },
+          ],
+          { duration: 350, easing, fill: "forwards" },
+        ).finished;
+      }
+
+      setThumbHidden(current, false);
+      dialog.close();
+      frame.getAnimations().forEach((animation) => animation.cancel());
+      root.classList.remove("lightbox-open");
+      busy = false;
+    };
+
+    const step = async (direction: number) => {
+      if (busy || !dialog.open) return;
+      busy = true;
+      const next = (current + direction + thumbs.length) % thumbs.length;
+
+      await frame.animate(
+        [
+          { transform: "none", opacity: 1 },
+          { transform: `translateX(${direction * -48}px) scale(0.97)`, opacity: 0 },
+        ],
+        { duration: 200, easing: "cubic-bezier(0.5, 0, 0.75, 0)", fill: "forwards" },
+      ).finished;
+
+      setThumbHidden(current, false);
+      fill(next);
+      setThumbHidden(next, true);
+
+      await frame.animate(
+        [
+          { transform: `translateX(${direction * 48}px) scale(0.97)`, opacity: 0 },
+          { transform: "none", opacity: 1 },
+        ],
+        { duration: 450, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+      ).finished;
+      frame.getAnimations().forEach((animation) => animation.cancel());
+      busy = false;
+    };
+
+    thumbs.forEach((thumb, index) => thumb.addEventListener("click", () => open(index)));
+    dialog.querySelector(".lightbox-close")?.addEventListener("click", close);
+    dialog.querySelector(".lightbox-scrim")?.addEventListener("click", close);
+    dialog.querySelectorAll<HTMLElement>("[data-step]").forEach((button) => {
+      button.addEventListener("click", () => step(Number(button.dataset.step)));
+    });
+
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      close();
+    });
+
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") step(1);
+      if (event.key === "ArrowLeft") step(-1);
+    });
+
+    let swipeX: number | null = null;
+    dialog.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "mouse") swipeX = event.clientX;
+    });
+    dialog.addEventListener("pointerup", (event) => {
+      if (swipeX === null) return;
+      const distance = event.clientX - swipeX;
+      swipeX = null;
+      if (Math.abs(distance) > 60) step(distance < 0 ? 1 : -1);
+    });
+
+    window.addEventListener("resize", () => {
+      if (dialog.open && !busy) fit(current);
+    });
+  }
+</script>
+
+<style>
+  :global(html.lightbox-open) {
+    overflow: hidden;
+  }
+
+  .lightbox {
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: transparent;
+    color: var(--surface);
+  }
+
+  .lightbox::backdrop {
+    background: transparent;
+  }
+
+  .lightbox-scrim {
+    position: absolute;
+    inset: 0;
+    background-color: color-mix(in oklch, var(--text) 92%, transparent);
+    opacity: 0;
+    transition: opacity 450ms ease;
+  }
+
+  .lightbox.is-open .lightbox-scrim {
+    opacity: 1;
+  }
+
+  .lightbox-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .lightbox-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .lightbox-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 6px 6px 6px 48px;
+    background-color: color-mix(in oklch, var(--surface) 8%, transparent);
+    pointer-events: auto;
+  }
+
+  .lightbox-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .lightbox-high {
+    opacity: 0;
+    transition: opacity 400ms ease;
+  }
+
+  .lightbox-high.is-loaded {
+    opacity: 1;
+  }
+
+  .lightbox-caption {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    max-width: min(900px, calc(100vw - 200px));
+    font-size: 14px;
+    line-height: 1.4;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 400ms ease 250ms,
+      transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms;
+  }
+
+  .lightbox.is-open .lightbox-caption {
+    opacity: 1;
+    transform: none;
+  }
+
+  .lightbox-moment {
+    flex-shrink: 0;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .lightbox-alt {
+    opacity: 0.8;
+  }
+
+  .lightbox-count {
+    flex-shrink: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    opacity: 0.6;
+  }
+
+  .lightbox-button {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: none;
+    border-radius: 50%;
+    background-color: color-mix(in oklch, var(--surface) 12%, transparent);
+    color: var(--surface);
+    font-family: var(--font-sans);
+    font-size: 22px;
+    cursor: pointer;
+    opacity: 0;
+    transition:
+      opacity 300ms ease 200ms,
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+
+  .lightbox.is-open .lightbox-button {
+    opacity: 1;
+  }
+
+  .lightbox-button:hover {
+    background-color: var(--accent);
+    color: var(--text);
+  }
+
+  .lightbox-button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .lightbox-close {
+    top: 24px;
+    right: 32px;
+    font-size: 28px;
+  }
+
+  .lightbox-step {
+    top: 50%;
+    margin-top: -26px;
+  }
+
+  .lightbox-step[data-step="-1"] {
+    left: 32px;
+  }
+
+  .lightbox-step[data-step="1"] {
+    right: 32px;
+  }
+</style>
