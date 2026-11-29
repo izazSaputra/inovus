@@ -1,7 +1,24 @@
 ---
+import { Image } from "astro:assets";
+
 import { moments } from "../../data/moments";
 
 const photoCount = moments.reduce((total, moment) => total + moment.photos.length, 0);
+
+const fan = [
+  { x: -150, y: 28, r: -16 },
+  { x: -76, y: 8, r: -8 },
+  { x: 0, y: 0, r: 0 },
+  { x: 76, y: 8, r: 8 },
+  { x: 150, y: 28, r: 16 },
+];
+
+const prints = moments.slice(0, fan.length).map((moment, index) => ({
+  moment,
+  photo: moment.photos[0],
+  position: fan[index],
+  layer: fan.length - Math.abs(index - Math.floor(fan.length / 2)),
+}));
 ---
 
 <section class="gallery-hero" aria-labelledby="gallery-hero-title" data-reveal-stagger>
@@ -9,23 +26,50 @@ const photoCount = moments.reduce((total, moment) => total + moment.photos.lengt
     PTI-B <span aria-hidden="true">/</span> ANGKATAN 2025
   </p>
 
-  <div class="gallery-hero-main" data-reveal-stagger="200" data-reveal-offset="90">
-    <h1 id="gallery-hero-title" data-reveal="mask">
-      Album
-      <span>Inovus.</span>
-    </h1>
+  <div class="gallery-hero-main">
+    <div class="gallery-hero-text" data-reveal-stagger="200" data-reveal-offset="90">
+      <h1 id="gallery-hero-title" data-reveal="mask">
+        Album
+        <span>Inovus.</span>
+      </h1>
 
-    <div class="gallery-hero-side" data-reveal>
-      <p class="gallery-hero-description">
-        Foto dari kelas, kegiatan, dan hal-hal kecil yang pengin kita ingat,
-        diurutkan dari yang paling lama.
-      </p>
+      <div class="gallery-hero-side" data-reveal>
+        <p class="gallery-hero-description">
+          Foto dari kelas, kegiatan, dan hal-hal kecil yang pengin kita ingat,
+          diurutkan dari yang paling lama.
+        </p>
+        {
+          moments.length > 0 && (
+            <p class="gallery-hero-count">
+              {moments.length} momen, {photoCount} foto
+            </p>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="gallery-deck" data-reveal="build">
       {
-        moments.length > 0 && (
-          <p class="gallery-hero-count">
-            {moments.length} momen, {photoCount} foto
-          </p>
-        )
+        prints.map(({ moment, photo, position, layer }, index) => (
+          <a
+            class="deck-print"
+            href={`#${moment.slug}`}
+            style={`--x: ${position.x}px; --y: ${position.y}px; --r: ${position.r}deg; --layer: ${layer}; --order: ${index}`}
+            aria-label={`Ke momen ${moment.title}`}
+          >
+            <span class="deck-photo">
+              <Image
+                src={photo.src}
+                alt=""
+                widths={[360, 720]}
+                sizes="180px"
+                class="deck-image"
+                loading="eager"
+              />
+            </span>
+            <span class="deck-title">{moment.title}</span>
+          </a>
+        ))
       }
     </div>
   </div>
@@ -51,10 +95,16 @@ const photoCount = moments.reduce((total, moment) => total + moment.photos.lengt
 
   .gallery-hero-main {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 360px;
-    align-items: end;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
     gap: 64px;
     margin-top: 32px;
+  }
+
+  .gallery-hero-text {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
   }
 
   h1 {
@@ -73,6 +123,10 @@ const photoCount = moments.reduce((total, moment) => total + moment.photos.lengt
     letter-spacing: -2px;
   }
 
+  .gallery-hero-side {
+    max-width: 360px;
+  }
+
   .gallery-hero-description {
     color: var(--text-muted);
     font-size: 16px;
@@ -83,5 +137,101 @@ const photoCount = moments.reduce((total, moment) => total + moment.photos.lengt
     margin-top: 16px;
     font-size: 14px;
     font-weight: 500;
+  }
+
+  .gallery-deck {
+    position: relative;
+    height: 340px;
+  }
+
+  .deck-print {
+    --transform: translate(var(--x), var(--y)) rotate(var(--r));
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: var(--layer);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 180px;
+    margin: -130px 0 0 -90px;
+    padding: 10px 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 4px 4px 4px 20px;
+    background-color: var(--surface);
+    box-shadow: 0 18px 40px -18px color-mix(in oklch, var(--text) 45%, transparent);
+    color: var(--text);
+    transform: var(--transform);
+    transition:
+      transform 600ms cubic-bezier(0.3, 1.3, 0.5, 1),
+      box-shadow 400ms ease;
+  }
+
+  .deck-photo {
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 2px 2px 2px 12px;
+    background-color: var(--placeholder-color);
+  }
+
+  .deck-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .deck-title {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global(.js) .gallery-deck .deck-print {
+    opacity: 0;
+  }
+
+  .gallery-deck.is-revealed .deck-print {
+    opacity: 1;
+    animation: deck-deal 1100ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+    animation-delay: calc(500ms + var(--order) * 110ms);
+  }
+
+  .gallery-deck:hover .deck-print {
+    transform: translate(calc(var(--x) * 1.3), var(--y)) rotate(calc(var(--r) * 1.2));
+  }
+
+  .gallery-deck .deck-print:hover,
+  .gallery-deck .deck-print:focus-visible {
+    z-index: 10;
+    transform: translate(calc(var(--x) * 1.3), calc(var(--y) - 28px)) rotate(0deg) scale(1.06);
+    box-shadow: 0 28px 50px -20px color-mix(in oklch, var(--text) 55%, transparent);
+    outline: none;
+  }
+
+  .deck-print:hover .deck-title,
+  .deck-print:focus-visible .deck-title {
+    color: var(--primary);
+  }
+
+  @keyframes deck-deal {
+    0% {
+      opacity: 0;
+      transform: translate(0, 90px) rotate(0deg) scale(0.9);
+    }
+    35% {
+      opacity: 1;
+      transform: translate(0, 0) rotate(0deg) scale(1);
+    }
+    100% {
+      opacity: 1;
+      transform: var(--transform);
+    }
   }
 </style>
