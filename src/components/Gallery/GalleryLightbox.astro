@@ -46,8 +46,9 @@
       const ratio =
         (image.naturalWidth || Number(image.getAttribute("width")) || 4) /
         (image.naturalHeight || Number(image.getAttribute("height")) || 5);
-      const maxWidth = Math.min(window.innerWidth - 200, 1400);
-      const maxHeight = window.innerHeight - 170;
+      const compact = window.innerWidth <= 640;
+      const maxWidth = Math.min(window.innerWidth - (compact ? 24 : 200), 1400);
+      const maxHeight = window.innerHeight - (compact ? 220 : 170);
       const width = Math.min(maxWidth, maxHeight * ratio);
       frame.style.width = `${Math.round(width)}px`;
       frame.style.height = `${Math.round(width / ratio)}px`;
@@ -369,5 +370,40 @@
 
   .lightbox-step[data-step="1"] {
     right: 32px;
+  }
+
+  @media (max-width: 640px) {
+    .lightbox-figure {
+      margin-top: -40px;
+    }
+
+    .lightbox-caption {
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      max-width: calc(100vw - 32px);
+      padding: 0 4px;
+      font-size: 12px;
+    }
+
+    .lightbox-close {
+      top: 16px;
+      right: 16px;
+      width: 44px;
+      height: 44px;
+    }
+
+    .lightbox-step {
+      top: auto;
+      bottom: 28px;
+      margin-top: 0;
+    }
+
+    .lightbox-step[data-step="-1"] {
+      left: calc(50% - 60px);
+    }
+
+    .lightbox-step[data-step="1"] {
+      right: calc(50% - 60px);
+    }
   }
 </style>

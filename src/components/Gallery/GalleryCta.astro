@@ -1,4 +1,9 @@
 <section class="gallery-cta" aria-labelledby="gallery-cta-title" data-reveal-stagger>
+  <div class="gallery-cta-print" data-reveal="build" aria-hidden="true">
+    <span class="gallery-cta-slot">+</span>
+    <span class="gallery-cta-note">Fotomu di sini</span>
+  </div>
+
   <p class="gallery-cta-label" data-reveal>Kirim foto</p>
   <h2 id="gallery-cta-title" data-reveal="mask">
     Punya foto kelas
@@ -24,8 +29,80 @@
 
 <style>
   .gallery-cta {
-    padding: 90px 32px;
+    padding: 90px var(--gutter);
     text-align: center;
+  }
+
+  .gallery-cta-print {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 132px;
+    margin: 0 auto 48px;
+    padding: 10px 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px 4px 4px 20px;
+    background-color: var(--surface);
+    box-shadow: 0 18px 40px -18px color-mix(in oklch, var(--text) 40%, transparent);
+    transform: rotate(-6deg);
+    transition: transform 600ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  .gallery-cta-slot {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    border: 1.5px dashed var(--primary);
+    border-radius: 2px 2px 2px 12px;
+    color: var(--primary);
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 700;
+    transition:
+      background-color 300ms ease,
+      color 300ms ease;
+  }
+
+  .gallery-cta-note {
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  :global(.js) .gallery-cta-print {
+    opacity: 0;
+    transform: translateY(-60px) rotate(-24deg);
+  }
+
+  .gallery-cta-print.is-revealed {
+    opacity: 1;
+    transform: rotate(-6deg);
+    transition:
+      opacity 500ms ease,
+      transform 1100ms cubic-bezier(0.3, 1.5, 0.5, 1);
+    animation: gallery-cta-float 4s ease-in-out 1200ms infinite;
+  }
+
+  .gallery-cta-print.is-revealed:hover {
+    transform: rotate(0deg) scale(1.06);
+    animation-play-state: paused;
+  }
+
+  .gallery-cta-print:hover .gallery-cta-slot {
+    background-color: var(--primary);
+    color: var(--surface);
+  }
+
+  @keyframes gallery-cta-float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -8px;
+    }
   }
 
   .gallery-cta-label {
@@ -96,5 +173,31 @@
   .cta-action a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 4px;
+  }
+
+  @media (max-width: 640px) {
+    .gallery-cta {
+      padding-top: 64px;
+      padding-bottom: 64px;
+    }
+
+    .gallery-cta h2 {
+      margin-top: 20px;
+      letter-spacing: -1px;
+    }
+
+    .gallery-cta-description {
+      margin-top: 24px;
+    }
+
+    .cta-action {
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cta-action a {
+      justify-content: center;
+      width: 100%;
+    }
   }
 </style>
