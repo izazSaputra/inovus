@@ -612,4 +612,47 @@ const cards = members.map((member) => ({
   .tarot.is-open .tarot-count {
     opacity: 0.8;
   }
+
+  @media (max-width: 640px) {
+    .tarot-card {
+      height: min(560px, calc(100dvh - 190px));
+    }
+
+    .tarot-close {
+      top: 16px;
+      right: 16px;
+      width: 44px;
+      height: 44px;
+    }
+
+    .tarot-frame {
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .tarot-numeral {
+      font-size: 24px;
+    }
+
+    .tarot-name {
+      font-size: 30px;
+    }
+
+    .tarot-quote-mark {
+      font-size: 56px;
+    }
+
+    .tarot-quote p {
+      font-size: 17px;
+    }
+
+    .tarot-details div {
+      font-size: 12px;
+    }
+
+    .tarot-controls button {
+      height: 42px;
+      padding: 0 14px;
+    }
+  }
 </style>

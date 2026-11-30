@@ -236,23 +236,54 @@ for (let slot = 0; nextMember < members.length || pauses.has(slot); slot++) {
 <script>
   const members = [...document.querySelectorAll<HTMLElement>(".member")];
 
-  const call = () => {
-    const line = window.innerHeight * 0.5;
-    for (const member of members) {
-      const card = member.querySelector<HTMLElement>(
-        ".member-card, .pause-card",
-      );
-      if (!card) continue;
-      const rect = card.getBoundingClientRect();
-      member.classList.toggle(
-        "is-called",
-        rect.top < line && rect.bottom > line,
-      );
+  const pageTop = (element: HTMLElement) => {
+    let top = 0;
+    let node: HTMLElement | null = element;
+    while (node) {
+      top += node.offsetTop;
+      node = node.offsetParent as HTMLElement | null;
     }
+    return top;
   };
 
-  window.addEventListener("scroll", call, { passive: true });
-  window.addEventListener("resize", call);
+  let boxes: { top: number; bottom: number }[] = [];
+
+  const measure = () => {
+    boxes = members.map((member) => {
+      const card = member.querySelector<HTMLElement>(".member-card, .pause-card");
+      const top = card ? pageTop(card) : 0;
+      return { top, bottom: top + (card?.offsetHeight ?? 0) };
+    });
+  };
+
+  const call = () => {
+    const line = window.scrollY + window.innerHeight * 0.5;
+    members.forEach((member, index) => {
+      const box = boxes[index];
+      member.classList.toggle("is-called", box.top < line && box.bottom > line);
+    });
+  };
+
+  let queued = false;
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      call();
+    });
+  };
+
+  measure();
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", () => {
+    measure();
+    schedule();
+  });
+  window.addEventListener("load", () => {
+    measure();
+    schedule();
+  });
   call();
 
   for (const card of document.querySelectorAll<HTMLElement>(
@@ -309,7 +340,7 @@ for (let slot = 0; nextMember < members.length || pauses.has(slot); slot++) {
 
 <style>
   .members {
-    padding: 64px 32px 80px;
+    padding: 64px var(--gutter) 80px;
   }
 
   .members-label {
@@ -760,5 +791,110 @@ for (let slot = 0; nextMember < members.length || pauses.has(slot); slot++) {
   .member-instagram:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 4px;
+  }
+
+  @media (max-width: 1024px) {
+    .members-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 40px 16px;
+    }
+
+    .member-info h3 {
+      font-size: 26px;
+    }
+
+    .pause-word {
+      font-size: 34px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .members {
+      padding-top: 48px;
+      padding-bottom: 56px;
+    }
+
+    .members-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 12px;
+      margin-top: 32px;
+    }
+
+    .member-number {
+      top: 10px;
+      left: 10px;
+      gap: 6px;
+      font-size: 14px;
+    }
+
+    .member-present {
+      padding: 3px 6px;
+      font-size: 9px;
+    }
+
+    .member-badge {
+      top: 10px;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+    }
+
+    .member-badge img {
+      height: 15px;
+    }
+
+    .member-badge-builder {
+      font-size: 12px;
+    }
+
+    .member-info {
+      right: 12px;
+      bottom: 12px;
+      left: 12px;
+    }
+
+    .member-role {
+      margin-bottom: 4px;
+      font-size: 10px;
+    }
+
+    .member-info h3 {
+      font-size: 21px;
+    }
+
+    .member-details {
+      margin-top: 10px;
+    }
+
+    .member-name {
+      font-size: 12px;
+    }
+
+    .member-meta,
+    .member-instagram {
+      font-size: 11px;
+    }
+
+    .member-instagram {
+      overflow-wrap: anywhere;
+    }
+
+    .pause-card {
+      padding: 14px;
+    }
+
+    .pause-word {
+      font-size: 24px;
+    }
+
+    .pause-label {
+      font-size: 10px;
+    }
+
+    .pause-arrow {
+      top: 8px;
+      right: 14px;
+      font-size: 28px;
+    }
   }
 </style>

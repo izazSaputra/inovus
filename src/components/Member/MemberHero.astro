@@ -69,7 +69,7 @@ import { members } from "../../data/members";
 
 <style>
   .member-hero {
-    padding: 160px 32px 80px;
+    padding: 160px var(--gutter) 80px;
   }
 
   .member-hero-label {
@@ -140,5 +140,25 @@ import { members } from "../../data/members";
     color: var(--text-muted);
     font-size: 16px;
     line-height: 1.6;
+  }
+
+  @media (max-width: 768px) {
+    .member-hero {
+      padding-top: 120px;
+      padding-bottom: 56px;
+    }
+
+    .member-hero-main {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+
+    h1 {
+      letter-spacing: -2px;
+    }
+
+    .member-hero-number {
+      font-size: 88px;
+    }
   }
 </style>
