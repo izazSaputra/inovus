@@ -11,38 +11,128 @@ const navLinks = [
 ];
 
 const pathName = Astro.url.pathname;
+const isActive = (url: string) =>
+  url === "/" ? pathName === "/" : pathName.replace(/\/$/, "") === url.replace(/\/$/, "");
 ---
 
-<nav aria-label="Navigasi utama">
+<nav class="nav" aria-label="Navigasi utama">
   <a href="/" class="nav-logo">
     <Image src={logoInovus} alt="Inovus" height={32} />
   </a>
-  <ul>
-    {
-      navLinks.map((link) => {
-        const isActive =
-          link.url === "/"
-            ? pathName === "/"
-            : pathName.replace(/\/$/, "") === link.url.replace(/\/$/, "");
 
-        return (
-          <li>
-            <a
-              href={link.url}
-              class={isActive ? "active" : ""}
-              aria-current={isActive ? "page" : undefined}
-            >
-              {link.name}
-            </a>
-          </li>
-        );
-      })
+  <ul class="nav-links">
+    {
+      navLinks.map((link) => (
+        <li>
+          <a
+            href={link.url}
+            class={isActive(link.url) ? "active" : ""}
+            aria-current={isActive(link.url) ? "page" : undefined}
+          >
+            {link.name}
+          </a>
+        </li>
+      ))
     }
+    <li class="nav-dot" aria-hidden="true"></li>
   </ul>
+
+  <button
+    class="nav-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="nav-menu"
+  >
+    <span class="nav-toggle-label">Menu</span>
+    <span class="nav-toggle-lines" aria-hidden="true"></span>
+  </button>
 </nav>
 
+<div class="nav-menu" id="nav-menu" data-lenis-prevent>
+  <ul>
+    {
+      navLinks.map((link, index) => (
+        <li style={`--order: ${index}`}>
+          <a
+            href={link.url}
+            class={isActive(link.url) ? "active" : ""}
+            aria-current={isActive(link.url) ? "page" : undefined}
+          >
+            <span class="nav-menu-number">0{index + 1}</span>
+            {link.name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="nav-menu-foot">PTI-B / Angkatan 2025</p>
+</div>
+
+<script>
+  const nav = document.querySelector<HTMLElement>(".nav");
+  const links = document.querySelector<HTMLElement>(".nav-links");
+  const dot = document.querySelector<HTMLElement>(".nav-dot");
+  const toggle = document.querySelector<HTMLButtonElement>(".nav-toggle");
+  const menu = document.querySelector<HTMLElement>(".nav-menu");
+
+  if (nav && links && dot) {
+    const active = links.querySelector<HTMLElement>("a.active");
+
+    const place = (target: HTMLElement | null) => {
+      if (!target) {
+        dot.style.opacity = "0";
+        return;
+      }
+      const box = target.getBoundingClientRect();
+      const base = links.getBoundingClientRect();
+      dot.style.opacity = "1";
+      dot.style.transform = `translateX(${(box.left - base.left + box.width / 2).toFixed(1)}px)`;
+    };
+
+    links.querySelectorAll<HTMLElement>("a").forEach((link) => {
+      link.addEventListener("pointerenter", () => place(link));
+    });
+    links.addEventListener("pointerleave", () => place(active));
+    window.addEventListener("resize", () => place(active));
+    requestAnimationFrame(() => place(active));
+
+    let lastY = window.scrollY;
+    window.addEventListener(
+      "scroll",
+      () => {
+        const y = window.scrollY;
+        if (document.documentElement.classList.contains("menu-open")) return;
+        if (y > 160 && y > lastY + 6) nav.classList.add("is-hidden");
+        else if (y < lastY - 6 || y <= 160) nav.classList.remove("is-hidden");
+        nav.classList.toggle("is-scrolled", y > 20);
+        lastY = y;
+      },
+      { passive: true },
+    );
+  }
+
+  if (nav && toggle && menu) {
+    const setOpen = (open: boolean) => {
+      document.documentElement.classList.toggle("menu-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.querySelector(".nav-toggle-label")!.textContent = open ? "Tutup" : "Menu";
+      nav.classList.remove("is-hidden");
+    };
+
+    toggle.addEventListener("click", () => {
+      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setOpen(false)));
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") setOpen(false);
+    });
+  }
+</script>
+
 <style>
-  nav {
+  .nav {
     position: fixed;
     top: 0;
     right: 0;
@@ -52,7 +142,7 @@ const pathName = Astro.url.pathname;
     align-items: center;
     justify-content: space-between;
     height: 80px;
-    padding: 0 192px;
+    padding: 0 calc(var(--container-margin) + var(--gutter));
     background-color: var(--background);
     background-image: repeating-linear-gradient(
       to right,
@@ -64,10 +154,15 @@ const pathName = Astro.url.pathname;
     background-position: bottom;
     background-size: 100% 1px;
     background-repeat: no-repeat;
+    transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  nav::before,
-  nav::after {
+  .nav.is-hidden {
+    transform: translateY(-100%);
+  }
+
+  .nav::before,
+  .nav::after {
     content: "";
     position: absolute;
     bottom: -6px;
@@ -78,14 +173,17 @@ const pathName = Astro.url.pathname;
       linear-gradient(var(--text), var(--text)) center / 1px 100% no-repeat;
   }
 
-  nav::before {
-    left: 154px;
+  .nav::before {
+    left: calc(var(--container-margin) - 6px);
   }
-  nav::after {
-    right: 154px;
+
+  .nav::after {
+    right: calc(var(--container-margin) - 6px);
   }
 
   .nav-logo {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
   }
@@ -94,30 +192,224 @@ const pathName = Astro.url.pathname;
     display: block;
     width: auto;
     height: 32px;
+    transition: transform 500ms cubic-bezier(0.3, 1.6, 0.5, 1);
   }
 
-  ul {
+  .nav-logo:hover img {
+    transform: rotate(-8deg) scale(1.08);
+  }
+
+  .nav-links {
+    position: relative;
     display: flex;
     gap: 48px;
     list-style: none;
   }
 
-  ul a {
+  .nav-links a {
+    display: block;
+    padding-block: 8px;
     font-size: 14px;
     transition: color 200ms ease;
   }
 
-  ul a:hover,
-  ul a.active {
+  .nav-links a:hover,
+  .nav-links a.active {
     color: var(--accent);
   }
 
-  ul a.active {
+  .nav-links a.active {
     font-weight: 500;
   }
 
-  nav a:focus-visible {
+  .nav-dot {
+    position: absolute;
+    bottom: -4px;
+    left: -3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background-color: var(--accent);
+    opacity: 0;
+    transition:
+      transform 500ms cubic-bezier(0.3, 1.4, 0.5, 1),
+      opacity 300ms ease;
+  }
+
+  .nav a:focus-visible,
+  .nav-toggle:focus-visible,
+  .nav-menu a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 4px;
+  }
+
+  .nav-toggle {
+    position: relative;
+    z-index: 2;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border: none;
+    background: none;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .nav-toggle-lines {
+    position: relative;
+    width: 22px;
+    height: 10px;
+  }
+
+  .nav-toggle-lines::before,
+  .nav-toggle-lines::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    border-radius: 2px;
+    background-color: currentColor;
+    transition:
+      transform 500ms cubic-bezier(0.3, 1.4, 0.5, 1),
+      top 300ms ease;
+  }
+
+  .nav-toggle-lines::before {
+    top: 0;
+  }
+
+  .nav-toggle-lines::after {
+    top: 8px;
+  }
+
+  :global(html.menu-open) .nav-toggle-lines::before {
+    top: 4px;
+    transform: rotate(45deg);
+  }
+
+  :global(html.menu-open) .nav-toggle-lines::after {
+    top: 4px;
+    transform: rotate(-45deg);
+  }
+
+  .nav-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 120px calc(var(--container-margin) + var(--gutter)) 40px;
+    background-color: var(--primary);
+    color: var(--surface);
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+    transition:
+      clip-path 700ms cubic-bezier(0.76, 0, 0.24, 1),
+      visibility 0s linear 700ms;
+  }
+
+  :global(html.menu-open) .nav-menu {
+    clip-path: inset(0 0 0 0);
+    visibility: visible;
+    transition:
+      clip-path 700ms cubic-bezier(0.76, 0, 0.24, 1),
+      visibility 0s;
+  }
+
+  :global(html.menu-open) {
+    overflow: hidden;
+  }
+
+  :global(html.menu-open) .nav {
+    background-color: transparent;
+    background-image: none;
+  }
+
+  :global(html.menu-open) .nav::before,
+  :global(html.menu-open) .nav::after {
+    opacity: 0;
+  }
+
+  :global(html.menu-open) .nav-toggle {
+    color: var(--surface);
+  }
+
+  .nav-menu ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+  }
+
+  .nav-menu li {
+    overflow: hidden;
+  }
+
+  .nav-menu a {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding-block: 6px;
+    color: var(--surface);
+    font-family: var(--font-display-solid);
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1.1;
+    transform: translateY(110%);
+    transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  :global(html.menu-open) .nav-menu a {
+    transform: none;
+    transition-delay: calc(250ms + var(--order) * 70ms);
+  }
+
+  .nav-menu a.active {
+    color: var(--accent);
+  }
+
+  .nav-menu-number {
+    font-family: var(--font-display);
+    font-size: 14px;
+    opacity: 0.6;
+  }
+
+  .nav-menu-foot {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    opacity: 0.6;
+  }
+
+  @media (max-width: 640px) {
+    .nav {
+      height: 68px;
+    }
+
+    .nav-links {
+      display: none;
+    }
+
+    .nav-toggle {
+      display: inline-flex;
+    }
+
+    .nav-menu {
+      display: flex;
+    }
+
+    .nav-logo img {
+      height: 28px;
+    }
+
+    :global(html.menu-open) .nav-logo img {
+      filter: brightness(0) invert(1);
+    }
   }
 </style>
