@@ -20,12 +20,12 @@ import homePreview from "../../assets/indexPreview/previewIndex.jpg";
 
 <style>
   .class-photo {
-    padding: 0 32px 80px;
+    padding: 0 var(--gutter) 80px;
   }
 
   .class-photo-frame {
     height: 560px;
-    margin: 0 calc(-32px - 6.125vw);
+    margin: 0 calc(var(--gutter) * -1 - var(--container-margin) * 0.55);
     overflow: hidden;
     border-radius: var(--radius-pillar);
     background-color: var(--placeholder-color);
@@ -55,5 +55,21 @@ import homePreview from "../../assets/indexPreview/previewIndex.jpg";
   .class-photo-image {
     transform: scale(calc(1.8 - 0.8 * var(--reveal, 1)));
     transform-origin: center 33.5%;
+  }
+
+  @media (max-width: 1024px) {
+    .class-photo-frame {
+      height: 420px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .class-photo {
+      padding-bottom: 56px;
+    }
+
+    .class-photo-frame {
+      height: 300px;
+    }
   }
 </style>

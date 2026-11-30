@@ -18,10 +18,20 @@ for (let row = 1; row <= rows; row++) {
 }
 
 const rowSpeed = [1, 0.78, 0.56, 0.36, 0.18];
+const compactSpeed = (index: number, perRow: number, rows: number) => {
+  const row = Math.floor(index / perRow);
+  const column = index % perRow;
+  const jitter = (((column * 7 + row * 3) % 5) - 2) * 0.02;
+  return (0.95 - (row / (rows - 1)) * 0.85 + jitter).toFixed(3);
+};
 const drift = (index: number) => {
   const { row, column } = cells[index];
   const jitter = (((column * 7 + row * 3) % 5) - 2) * 0.04;
-  return `--speed: ${(rowSpeed[row - 1] + jitter).toFixed(3)};`;
+  return [
+    `--speed: ${(rowSpeed[row - 1] + jitter).toFixed(3)};`,
+    `--speed-tablet: ${compactSpeed(index, 7, 5)};`,
+    `--speed-phone: ${compactSpeed(index, 5, 7)};`,
+  ].join(" ");
 };
 ---
 
@@ -130,7 +140,7 @@ const drift = (index: number) => {
 
 <style>
   .hero-stage {
-    padding: 128px 32px 80px;
+    padding: 128px var(--gutter) 80px;
   }
 
   .hero-label {
@@ -268,7 +278,9 @@ const drift = (index: number) => {
 
   .hero-action a {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
+    white-space: nowrap;
     padding: 14px 20px;
     border-radius: 8px;
     font-size: 14px;
@@ -398,16 +410,90 @@ const drift = (index: number) => {
   }
 
   .hero-label {
-    --speed: 1.1;
+    --drift: 1.1;
   }
 
   .hero-motto-cell {
-    --speed: 0.5;
+    --drift: 0.5;
+  }
+
+  .hero-cell {
+    --drift: var(--speed);
   }
 
   .hero-label,
   .hero-cell,
   .hero-motto-cell {
-    transform: translateY(calc(var(--speed) * -55vh * var(--hero-p, 0)));
+    transform: translateY(calc(var(--drift) * -55vh * var(--hero-p, 0)));
+  }
+
+  @media (max-width: 1024px) {
+    .hero-stage {
+      padding-top: 112px;
+    }
+
+    .hero-wall {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .hero-motto-cell {
+      --drift: 1.05;
+      grid-column: 1 / -1;
+      grid-row: 1;
+      justify-items: start;
+      margin-bottom: 24px;
+    }
+
+    .hero-motto {
+      padding: 0;
+      font-size: var(--text-display);
+    }
+
+    .hero-cell {
+      --drift: var(--speed-tablet);
+    }
+
+    .hero-label {
+      --drift: 1.15;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero-stage {
+      padding-top: 100px;
+      padding-bottom: 56px;
+    }
+
+    .hero-wall {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      margin-top: 24px;
+    }
+
+    .hero-motto {
+      letter-spacing: -2px;
+    }
+
+    .hero-cell {
+      --drift: var(--speed-phone);
+    }
+
+    .hero-face-number {
+      bottom: 3px;
+      left: 5px;
+      font-size: 10px;
+    }
+
+    .hero-footer {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 24px;
+      margin-top: 32px;
+    }
+
+    .hero-action {
+      flex-wrap: wrap;
+      gap: 8px 20px;
+    }
   }
 </style>

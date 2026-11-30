@@ -3,7 +3,7 @@
 ---
 
 <section class="about-preview" aria-labelledby="about-title">
-  <div class="about-heading" data-reveal-stagger>
+  <div class="about-heading" data-reveal-stagger data-depth="0.07">
     <p class="about-label" data-reveal>Tentang</p>
 
     <h2 class="about-title" data-reveal="mask">
@@ -12,7 +12,7 @@
     </h2>
   </div>
 
-  <div class="about-content" data-reveal-stagger data-reveal-offset="200">
+  <div class="about-content" data-reveal-stagger data-reveal-offset="200" data-depth="-0.03">
     <p data-reveal>
       Kenalin, kami Inovus. Kelas PTI-B angkatan 2025 dari Universitas Negeri
       Malang.
@@ -30,10 +30,10 @@
 <style>
   .about-preview {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
     gap: 64px;
-    padding: 64px 32px 80px;
+    padding: 64px var(--gutter) 80px;
   }
 
   .about-label {
@@ -89,5 +89,12 @@
   .about-content a:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 4px;
+  }
+
+  @media (max-width: 768px) {
+    .about-preview {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
   }
 </style>

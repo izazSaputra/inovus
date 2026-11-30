@@ -22,8 +22,13 @@ const featured = moments.filter((moment) => moment.featured).slice(0, 2);
   </div>
   <div class="gallery-grid" data-reveal-stagger="140">
     {
-      featured.map((moment) => (
-        <a class="gallery-card" href={`/gallery#${moment.slug}`} data-reveal>
+      featured.map((moment, index) => (
+        <a
+          class="gallery-card"
+          href={`/gallery#${moment.slug}`}
+          data-reveal
+          data-depth={index === 0 ? "0.02" : "0.08"}
+        >
           <div class="gallery-photo">
             <Image
               src={moment.photos[0].src}
@@ -47,7 +52,7 @@ const featured = moments.filter((moment) => moment.featured).slice(0, 2);
 
 <style>
   .gallery-preview {
-    padding: 64px 32px 80px;
+    padding: 64px var(--gutter) 80px;
   }
 
   .gallery-heading {
@@ -143,5 +148,22 @@ const featured = moments.filter((moment) => moment.featured).slice(0, 2);
   .gallery-caption p {
     color: var(--text-muted);
     font-size: 13px;
+  }
+
+  @media (max-width: 768px) {
+    .gallery-heading {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .gallery-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+
+    .gallery-photo {
+      height: 260px;
+    }
   }
 </style>
