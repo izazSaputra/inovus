@@ -4,9 +4,9 @@
 
 <section class="about-cta" aria-labelledby="about-cta-title" data-reveal-stagger>
   <p class="about-cta-label" data-reveal>Lebih dekat</p>
-  <h2 id="about-cta-title" data-reveal="mask">
-    Udah kenal ceritanya?
-    <span>Sekarang kenalan orangnya.</span>
+  <h2 id="about-cta-title" data-reveal="build">
+    <span class="about-cta-line" style="--side: -1">Udah kenal ceritanya?</span>
+    <span class="about-cta-line" style="--side: 1; --line: 1">Sekarang kenalan orangnya.</span>
   </h2>
   <p class="about-cta-description" data-reveal>
     Ada banyak wajah di balik Inovus. Yuk lihat siapa aja mereka dan
@@ -26,7 +26,7 @@
 
 <style>
   .about-cta {
-    padding: 90px 32px 90px;
+    padding: 90px var(--gutter) 90px;
     text-align: center;
   }
 
@@ -44,8 +44,25 @@
     font-weight: 500;
   }
 
-  .about-cta h2 span {
+  .about-cta-line {
     display: block;
+  }
+
+  :global(.js) .about-cta-line {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateX(calc(var(--side) * 18vw));
+    transition:
+      opacity 900ms cubic-bezier(0.33, 1, 0.68, 1),
+      filter 900ms cubic-bezier(0.33, 1, 0.68, 1),
+      transform 1400ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--reveal-delay, 0ms) + var(--line, 0) * 150ms);
+  }
+
+  .about-cta h2.is-revealed .about-cta-line {
+    opacity: 1;
+    filter: none;
+    transform: none;
   }
 
   .about-cta-description {
@@ -94,5 +111,31 @@
   .cta-action a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 4px;
+  }
+
+  @media (max-width: 640px) {
+    .about-cta {
+      padding-top: 64px;
+      padding-bottom: 64px;
+    }
+
+    .about-cta h2 {
+      margin-top: 20px;
+      letter-spacing: -1px;
+    }
+
+    .about-cta-description {
+      margin-top: 24px;
+    }
+
+    .cta-action {
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cta-action a {
+      justify-content: center;
+      width: 100%;
+    }
   }
 </style>

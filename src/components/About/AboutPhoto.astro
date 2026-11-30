@@ -52,7 +52,7 @@ const pillars = [0, 1, 2];
 
 <style>
   .about-photo {
-    padding: 64px 32px 80px;
+    padding: 64px var(--gutter) 80px;
   }
 
   .about-photo-frame {
@@ -113,5 +113,21 @@ const pillars = [0, 1, 2];
 
   figcaption span:first-child {
     color: var(--primary);
+  }
+
+  @media (max-width: 640px) {
+    .about-photo {
+      padding-top: 48px;
+      padding-bottom: 56px;
+    }
+
+    .about-photo-frame {
+      aspect-ratio: 4 / 5;
+    }
+
+    figcaption {
+      flex-direction: column;
+      gap: 4px;
+    }
   }
 </style>

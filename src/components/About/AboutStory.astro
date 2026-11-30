@@ -75,7 +75,7 @@ const values = [
 
 <style>
   .about-story {
-    padding: 64px 32px 12px;
+    padding: 64px var(--gutter) 12px;
   }
 
   .about-story-intro {
@@ -124,7 +124,7 @@ const values = [
   .about-story-values {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    margin: 80px -32px 0;
+    margin: 80px calc(var(--gutter) * -1) 0;
     list-style: none;
     background-image: repeating-linear-gradient(
       to right,
@@ -222,5 +222,40 @@ const values = [
     font-size: 14px;
     line-height: 1.6;
     color: var(--text-muted);
+  }
+
+  @media (max-width: 768px) {
+    .about-story-intro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+
+    .about-story-values {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: 56px;
+    }
+
+    .about-story-value {
+      padding: 28px var(--gutter);
+    }
+
+    .about-story-value + .about-story-value {
+      background-image: repeating-linear-gradient(
+        to right,
+        var(--frame) 0px,
+        var(--frame) 20px,
+        transparent 20px,
+        transparent 32px
+      );
+      background-size: 100% 1px;
+    }
+
+    :global(.js) .about-story-value + .about-story-value {
+      background-size: 0% 1px;
+    }
+
+    :global(.js) .about-story-value + .about-story-value.is-lit {
+      background-size: 100% 1px;
+    }
   }
 </style>

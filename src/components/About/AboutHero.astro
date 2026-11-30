@@ -43,7 +43,7 @@ const heroFacts = [
 
 <style>
   .about-hero {
-    padding: 160px 32px 0;
+    padding: 160px var(--gutter) 0;
     text-align: center;
   }
 
@@ -111,7 +111,7 @@ const heroFacts = [
     position: relative;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    margin: 96px -32px 0;
+    margin: 96px calc(var(--gutter) * -1) 0;
   }
 
   .about-hero-facts::before {
@@ -177,5 +177,43 @@ const heroFacts = [
 
   .about-hero-fact:first-child dd {
     color: var(--primary);
+  }
+
+  @media (max-width: 640px) {
+    .about-hero {
+      padding-top: 120px;
+    }
+
+    .about-hero h1 {
+      letter-spacing: -2px;
+    }
+
+    .about-hero-facts {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: 56px;
+    }
+
+    .about-hero-fact {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 18px var(--gutter);
+    }
+
+    .about-hero-fact + .about-hero-fact {
+      background-image: repeating-linear-gradient(
+        to right,
+        var(--frame) 0px,
+        var(--frame) 20px,
+        transparent 20px,
+        transparent 32px
+      );
+      background-size: 100% 1px;
+    }
+
+    .about-hero-fact dd {
+      font-size: 16px;
+      text-align: right;
+    }
   }
 </style>
