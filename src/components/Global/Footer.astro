@@ -82,7 +82,7 @@ const pageLinks = [
 <style>
   .footer {
     overflow: hidden;
-    padding: 64px 32px 0;
+    padding: 64px var(--gutter) 0;
     background-color: var(--primary);
     color: var(--surface);
   }
@@ -231,5 +231,49 @@ const pageLinks = [
   .footer-copyright a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 4px;
+  }
+
+  @media (max-width: 1024px) {
+    .footer-wordmark {
+      font-size: calc((100vw - 2 * var(--container-margin) - 2 * var(--gutter)) * 0.22);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .footer {
+      padding-top: 48px;
+    }
+
+    .footer-top {
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .footer-tagline {
+      font-size: 28px;
+    }
+
+    .footer-columns {
+      gap: 56px;
+    }
+
+    .footer-bottom {
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .footer-end {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .footer-wordmark {
+      font-size: calc((100vw - 2 * var(--container-margin) - 2 * var(--gutter)) * 0.3);
+    }
+
+    .footer-side {
+      align-items: flex-start;
+    }
   }
 </style>
