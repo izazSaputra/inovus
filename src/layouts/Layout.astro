@@ -11,7 +11,7 @@ export interface props {
 <html lang="id">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -26,7 +26,7 @@ export interface props {
     <script>
       import Lenis from "lenis";
 
-      const lenis = new Lenis({
+      new Lenis({
         autoRaf: true,
         anchors: true,
         stopInertiaOnNavigate: true,
@@ -38,31 +38,78 @@ export interface props {
       const photos = [...document.querySelectorAll<HTMLElement>(".parallax-photo")];
       const classPhotos = [...document.querySelectorAll<HTMLElement>(".class-photo-frame")];
 
+      const depthItems = [...document.querySelectorAll<HTMLElement>("[data-depth]")];
+      let depthBoxes: { top: number; height: number }[] = [];
+
+      const pageTop = (element: HTMLElement) => {
+        let top = 0;
+        let node: HTMLElement | null = element;
+        while (node) {
+          top += node.offsetTop;
+          node = node.offsetParent as HTMLElement | null;
+        }
+        return top;
+      };
+
+      const measureDepth = () => {
+        depthBoxes = depthItems.map((item) => ({ top: pageTop(item), height: item.offsetHeight }));
+      };
+
       const update = () => {
         const viewport = window.innerHeight;
+        const writes: [HTMLElement, string, string][] = [];
 
         if (hero) {
           const rect = hero.getBoundingClientRect();
-          hero.style.setProperty("--hero-p", clamp(-rect.top / rect.height).toFixed(4));
+          writes.push([hero, "--hero-p", clamp(-rect.top / rect.height).toFixed(4)]);
         }
 
         for (const photo of photos) {
           const rect = (photo.parentElement ?? photo).getBoundingClientRect();
           if (rect.bottom < 0 || rect.top > viewport) continue;
           const progress = (viewport - rect.top) / (viewport + rect.height);
-          photo.style.setProperty("--p", clamp(progress).toFixed(4));
+          writes.push([photo, "--p", clamp(progress).toFixed(4)]);
         }
 
         for (const frame of classPhotos) {
           const rect = frame.getBoundingClientRect();
           const center = rect.top + rect.height / 2;
-          frame.style.setProperty("--reveal", clamp((viewport - center) / (viewport / 2)).toFixed(4));
+          writes.push([frame, "--reveal", clamp((viewport - center) / (viewport / 2)).toFixed(4)]);
         }
+
+        const depthScale = window.innerWidth > 768 ? 1 : 0;
+        depthItems.forEach((item, index) => {
+          const box = depthBoxes[index];
+          if (!box) return;
+          const center = box.top + box.height / 2 - window.scrollY;
+          if (center < -viewport || center > viewport * 2) return;
+          const shift = (center - viewport / 2) * Number(item.dataset.depth) * depthScale;
+          writes.push([item, "translate", `0 ${shift.toFixed(1)}px`]);
+        });
+
+        for (const [element, name, value] of writes) element.style.setProperty(name, value);
       };
 
-      lenis.on("scroll", update);
-      window.addEventListener("scroll", update, { passive: true });
-      window.addEventListener("resize", update);
+      let queued = false;
+      const schedule = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          update();
+        });
+      };
+
+      measureDepth();
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", () => {
+        measureDepth();
+        schedule();
+      });
+      window.addEventListener("load", () => {
+        measureDepth();
+        schedule();
+      });
       update();
 
       for (const group of document.querySelectorAll<HTMLElement>("[data-reveal-stagger]")) {
@@ -80,18 +127,8 @@ export interface props {
       let revealTops: number[] = [];
       let revealing = false;
 
-      const layoutTop = (element: HTMLElement) => {
-        let top = 0;
-        let node: HTMLElement | null = element;
-        while (node) {
-          top += node.offsetTop;
-          node = node.offsetParent as HTMLElement | null;
-        }
-        return top;
-      };
-
       const measureReveal = () => {
-        revealTops = revealItems.map(layoutTop);
+        revealTops = revealItems.map(pageTop);
       };
 
       const checkReveal = () => {
@@ -109,7 +146,6 @@ export interface props {
         checkReveal();
       };
 
-      lenis.on("scroll", checkReveal);
       window.addEventListener("scroll", checkReveal, { passive: true });
       window.addEventListener("resize", () => {
         measureReveal();

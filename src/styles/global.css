@@ -54,6 +54,9 @@
   --text-display: 88px;
   --text-heading: 56px;
 
+  --container-margin: 160px;
+  --gutter: 32px;
+
   --radius-pillar: 6px 6px 6px 48px;
   --radius-pillar-small: 4px 4px 4px 20px;
 
@@ -133,7 +136,7 @@ hr::after {
 .container {
   position: relative;
   height: fit-content;
-  margin: 0 160px;
+  margin: 0 var(--container-margin);
   background-image:
     repeating-linear-gradient(
       to bottom,
@@ -207,4 +210,22 @@ a:hover {
 
 .js [data-reveal="mask"].is-revealed {
   clip-path: inset(-20% -10% -20% -10%);
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --text-display: 68px;
+    --text-heading: 44px;
+    --container-margin: 32px;
+    --gutter: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --text-display: 48px;
+    --text-heading: 34px;
+    --container-margin: 12px;
+    --gutter: 20px;
+  }
 }
