@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 
-import { members, formatBirthDate, type Member } from "../../data/members";
+import { members, formatBirth, type Member } from "../../data/members";
 import logoInovus from "../../assets/logo/logo_inovus.svg";
 import MemberTarot from "./MemberTarot.astro";
 
@@ -210,8 +210,8 @@ for (let slot = 0; nextMember < members.length || pauses.has(slot); slot++) {
 
           <div class="member-details">
             <p class="member-name">{member.name}</p>
-            {member.birthDate && (
-              <p class="member-meta">{formatBirthDate(member.birthDate)}</p>
+            {(member.birthPlace || member.birthDate) && (
+              <p class="member-meta">{formatBirth(member)}</p>
             )}
             {member.instagram && (
               <a
@@ -895,6 +895,22 @@ for (let slot = 0; nextMember < members.length || pauses.has(slot); slot++) {
       top: 8px;
       right: 14px;
       font-size: 28px;
+    }
+  }
+
+  @media (hover: none) {
+    .member-card,
+    .pause-card {
+      transition:
+        background-color 400ms ease,
+        border-radius 500ms cubic-bezier(0.3, 1.4, 0.5, 1),
+        scale 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .member-card:active,
+    .pause-card:active {
+      scale: 0.96;
     }
   }
 </style>

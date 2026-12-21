@@ -1,5 +1,5 @@
 ---
-import { members, formatBirthDate } from "../../data/members";
+import { members, formatBirth } from "../../data/members";
 
 const numerals: [number, string][] = [
   [10, "X"],
@@ -27,7 +27,7 @@ const cards = members.map((member) => ({
   nickname: member.nickname,
   name: member.name,
   title: member.builder ? "The Creator" : (member.role ?? "Anggota Inovus"),
-  birth: member.birthDate ? formatBirthDate(member.birthDate) : "",
+  birth: formatBirth(member),
   instagram: member.instagram ?? "",
   quote: member.quote ?? "",
 }));
@@ -281,6 +281,7 @@ const cards = members.map((member) => ({
     width: 100vw;
     max-width: none;
     height: 100vh;
+    height: 100dvh;
     max-height: none;
     margin: 0;
     padding: 0;

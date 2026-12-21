@@ -90,6 +90,7 @@
 
 html {
   overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -227,5 +228,20 @@ a:hover {
     --text-heading: 34px;
     --container-margin: 12px;
     --gutter: 20px;
+  }
+}
+
+@media (hover: none) {
+  .button-primary:active,
+  .button-secondary:active {
+    scale: 0.96;
+  }
+
+  .button-primary,
+  .button-secondary {
+    transition:
+      scale 200ms ease,
+      background-color 250ms ease,
+      color 250ms ease;
   }
 }
