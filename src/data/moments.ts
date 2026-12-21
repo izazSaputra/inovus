@@ -1,6 +1,6 @@
 import type { ImageMetadata } from "astro";
 
-const files = import.meta.glob<{ default: ImageMetadata }>("../assets/galery/*.jpg", {
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/galery/*.{jpg,jpeg}", {
   eager: true,
 });
 
@@ -19,8 +19,8 @@ export interface Moment {
 }
 
 const photo = (file: string, alt: string): MomentPhoto => {
-  const image = files[`../assets/galery/${file}.jpg`];
-  if (!image) throw new Error(`Foto galeri tidak ditemukan: ${file}.jpg`);
+  const image = files[`../assets/galery/${file}.jpg`] ?? files[`../assets/galery/${file}.jpeg`];
+  if (!image) throw new Error(`Foto galeri tidak ditemukan: ${file}`);
   return { src: image.default, alt };
 };
 
@@ -101,6 +101,17 @@ export const moments: Moment[] = [
       photo("1795778186675", "Foto bersama di depan panggung sebuah acara"),
       photo("1795778186924", "Swafoto ramai di tengah penonton sebuah acara"),
       photo("1795778186434-crop", "Empat orang berfoto di depan sebuah kafe"),
+    ],
+  },
+  {
+    slug: "main-ke-pantai",
+    title: "Main ke pantai",
+    description: "Pasir, pohon rindang, dan matahari yang terlalu semangat.",
+    photos: [
+      photo("WhatsApp Image 2026-12-21 at 12.44.18 PM", "Foto bersama di pantai di bawah pohon rindang, satu teman rebahan di pasir"),
+      photo("WhatsApp Image 2026-12-21 at 12.44.18 PM (1)", "Foto bersama di pantai di bawah pepohonan yang tinggi"),
+      photo("WhatsApp Image 2026-12-21 at 12.44.20 PM", "Empat teman duduk di batu karang memandang laut"),
+      photo("WhatsApp Image 2026-12-21 at 12.44.19 PM (1)", "Teman berkacamata hitam bersantai sambil rebahan"),
     ],
   },
   {
