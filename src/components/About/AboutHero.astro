@@ -1,6 +1,6 @@
 ---
 const heroFacts = [
-  { label: "Kelas", value: "PTI-B" },
+  { label: "Kelas", value: "Pend. Teknik Informatika - B" },
   { label: "Angkatan", value: "2025" },
   { label: "Kampus", value: "Universitas Negeri Malang" },
 ];
@@ -8,7 +8,7 @@ const heroFacts = [
 
 <section class="about-hero" aria-labelledby="about-hero-title" data-reveal-stagger>
   <p class="about-hero-label" data-reveal>
-    PTI-B <span aria-hidden="true">/</span> ANGKATAN 2025
+    Pend. Teknik Informatika - B <span aria-hidden="true">/</span> ANGKATAN 2025
   </p>
 
   <h1 id="about-hero-title" data-reveal="build">
@@ -49,6 +49,8 @@ const heroFacts = [
 
   .about-hero-label {
     display: flex;
+    flex-wrap: wrap;
+    row-gap: 4px;
     justify-content: center;
     align-items: center;
     gap: 16px;

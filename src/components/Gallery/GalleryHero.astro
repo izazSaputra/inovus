@@ -23,7 +23,7 @@ const prints = moments.slice(0, fan.length).map((moment, index) => ({
 
 <section class="gallery-hero" aria-labelledby="gallery-hero-title" data-reveal-stagger>
   <p class="gallery-hero-label" data-reveal>
-    PTI-B <span aria-hidden="true">/</span> ANGKATAN 2025
+    Pend. Teknik Informatika - B <span aria-hidden="true">/</span> ANGKATAN 2025
   </p>
 
   <div class="gallery-hero-main">
@@ -82,6 +82,8 @@ const prints = moments.slice(0, fan.length).map((moment, index) => ({
 
   .gallery-hero-label {
     display: flex;
+    flex-wrap: wrap;
+    row-gap: 4px;
     align-items: center;
     gap: 16px;
     font-size: 12px;
@@ -278,6 +280,13 @@ const prints = moments.slice(0, fan.length).map((moment, index) => ({
 
     .deck-title {
       font-size: 9px;
+    }
+  }
+
+  @media (hover: none) {
+    .gallery-deck .deck-print:active {
+      z-index: 10;
+      transform: translate(calc(var(--x) * var(--spread)), calc(var(--y) - 20px)) rotate(0deg) scale(1.05);
     }
   }
 </style>

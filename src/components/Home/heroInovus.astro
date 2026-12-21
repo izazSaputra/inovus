@@ -82,7 +82,7 @@ const drift = (index: number) => {
 
   <div class="hero-stage">
   <p class="hero-label">
-    PTI-B <span aria-hidden="true">/</span> ANGKATAN 2025
+    Pend. Teknik Informatika - B <span aria-hidden="true">/</span> ANGKATAN 2025
   </p>
 
   <div class="hero-wall">
@@ -127,7 +127,7 @@ const drift = (index: number) => {
   <div class="hero-footer">
     <p class="hero-description">
       Tempat cerita, tawa, dan langkah kecil kita. {members.length} orang dari
-      PTI-B, Universitas Negeri Malang.
+      Pend. Teknik Informatika - B, Universitas Negeri Malang.
     </p>
 
     <div class="hero-action">
@@ -145,6 +145,8 @@ const drift = (index: number) => {
 
   .hero-label {
     display: flex;
+    flex-wrap: wrap;
+    row-gap: 4px;
     align-items: center;
     gap: 16px;
     font-size: 12px;
@@ -494,6 +496,23 @@ const drift = (index: number) => {
     .hero-action {
       flex-wrap: wrap;
       gap: 8px 20px;
+    }
+  }
+
+  @media (hover: none) {
+    .hero-face {
+      transition:
+        background-color 400ms ease,
+        scale 200ms ease;
+    }
+
+    .hero-face:active {
+      scale: 0.92;
+      background-color: var(--surface);
+    }
+
+    .hero-face:active .hero-face-image {
+      filter: none;
     }
   }
 </style>
