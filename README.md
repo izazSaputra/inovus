@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="docs/assets/hi-lol.png" alt="Meme Will it work? dengan komentar hi lol." width="225" />
-</p>
-
 # Inovus
 
 Class profile website of PTI-B batch 2025, State University of Malang. Built with Astro as a place to get to know the classmates, see the togetherness, and store stories through photos. One place for our college journey, from the beginning until it becomes memories.
